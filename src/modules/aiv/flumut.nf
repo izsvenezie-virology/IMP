@@ -1,15 +1,15 @@
-process UpdateFluMut {
+process DownloadFluMutDB {
     tag "FluMutDB"
 
     memory '500 MB'
     time '1h'
 
     output:
-    val 'true'
+    path('flumut_db.sqlite')
 
     script:
     """
-    flumut --update
+    flumut --download-db flumut_db.sqlite
     """
 }
 
@@ -22,13 +22,13 @@ process FluMut {
 
     input:
     tuple val(id), path(fasta)
-    val updated
+    path(database)
 
     output:
     tuple val(id), path("${id}_flumut.xlsm"), topic: 'results'
 
     script:
     """
-    flumut -x ${id}_flumut.xlsm ${fasta}
+    flumut -D ${database} -x ${id}_flumut.xlsm ${fasta} 
     """
 }

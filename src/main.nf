@@ -70,7 +70,7 @@ include {
 } from './modules/statistics/python.nf'
 
 include {
-    UpdateFluMut ;
+    DownloadFluMutDB;
     FluMut
 } from './modules/aiv/flumut.nf'
 include {
@@ -387,8 +387,8 @@ workflow {
         AIVGetSubtype(BlastN.out)
             | collectFile(storeDir: "${workflow.outputDir}/results", sort: true) { it -> ['subtypes.tsv', "${it[0].replaceFirst(/_ref/, '')}\t${it[1].text}"] }
 
-        UpdateFluMut()
-        FluMut(ConcatenateConensus.out, UpdateFluMut.out)
+        DownloadFluMutDB()
+        FluMut(ConcatenateConensus.out, DownloadFluMutDB.out)
         UpdateGenin2()
         Genin2(ConcatenateConensus.out, UpdateGenin2.out)
     }
@@ -416,6 +416,7 @@ workflow {
     vcfs = VariantCall.out
     consensus_deg = Consenser.out.degenerated
     consensus_undeg = Consenser.out.non_degenerated
+    flumut_database = DownloadFluMutDB.out
     results = Channel.topic("results")
 }
 
@@ -465,6 +466,9 @@ output {
     }
     consensus_undeg {
         path { sample -> sample[1] >> "consensus/unambiguous/${sample[0]}_consensus.fa" }
+    }
+    flumut_database{
+        path { "resources/flumut_db.sqlite" }
     }
     results {
         path "results/"
