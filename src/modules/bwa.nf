@@ -14,6 +14,7 @@ process BWAMem {
     script:
     """
     bwa mem -t ${task.cpus} -R '@RG\\tID:${id}\\tSM:${id}\\tPL:ILLUMINA' -M ${reference} ${reads} |
+        samtools view -F 4 -h |
         samtools sort -@ ${task.cpus} -O bam -o sorted.bam
     """
 }
